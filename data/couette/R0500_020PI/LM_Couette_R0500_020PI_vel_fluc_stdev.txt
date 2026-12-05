@@ -10,7 +10,7 @@
 % 
 % The data in this file was extracted from a direct numerical simulation 
 % of fully developed plane turbulent Couette flow. The file is available at 
-% http://turbulence.ices.utexas.edu, where it will be updated as necessary. 
+% https://m-k-lee.github.io, where it will be updated as necessary. 
 % 
 % When publishing results using this data, the following paper should be 
 % cited as the source:  
@@ -19,14 +19,14 @@
 %    Extreme-scale motions in turbulent plane Couette flows, 
 %    2018, Journal of Fluid Mechanics, vol. 842, pp. 128-145 
 % 
-% The paper can be found at http://doi.org/10.1017/jfm.2018.131 
+% The paper can be found at https://doi.org/10.1017/jfm.2018.131 
 % 
 % NOTE: before publication, please check 
-% http://turbulence.ices.utexas.edu for any updates to the data and an 
+% https://m-k-lee.github.io for any updates to the data and an 
 % updated citation 
 % 
 % 
-% Contact to Robert D. Moser(rmoser@ices.utexas.edu) or M.K. Lee(leemk@uh.edu) for questions.
+% Contact to Robert D. Moser(rmoser@oden.utexas.edu) or M.K. Lee(leemk@uh.edu) for questions.
 % 
 % 
 % The parameters defining the simulation from which this data were extracted are: 

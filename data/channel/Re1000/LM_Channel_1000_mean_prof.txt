@@ -9,7 +9,7 @@
 % 
 % The data in this file was extracted from a direct numerical simulation 
 % of fully developed plane turbulent channel flow. The file is available at 
-% http://turbulence.ices.utexas.edu, where it will be updated as necessary. 
+% https://m-k-lee.github.io, where it will be updated as necessary. 
 % 
 % When publishing results using this data, the following paper should be 
 % cited as the source:  
@@ -18,14 +18,14 @@
 %    Direct numerical simulation of turbulent channel flow up to Re_tau = 5200, 
 %    2015, Journal of Fluid Mechanics, vol. 774, pp. 395-415 
 % 
-% The paper can be found at http://journals.cambridge.org/article_S0022112015002682 
+% The paper can be found at https://doi.org/10.1017/jfm.2015.268 
 % 
 % NOTE: before publication, please check 
-% http://turbulence.ices.utexas.edu for any updates to the data and an 
+% https://m-k-lee.github.io for any updates to the data and an 
 % updated citation 
 % 
 % 
-% Contact to Robert D. Moser(rmoser@ices.utexas.edu) or M.K. Lee(leemk@uh.edu) for questions.
+% Contact to Robert D. Moser(rmoser@oden.utexas.edu) or M.K. Lee(leemk@uh.edu) for questions.
 % 
 % 
 % The parameters defining the simulation from which this data were extracted are: 
