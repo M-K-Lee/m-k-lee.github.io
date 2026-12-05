@@ -64,6 +64,7 @@
       for (var i = 0; i < s.x.length; i++) {
         if (opts.logx && !(s.x[i] >= (opts.logMin || 1e-300))) continue;
         xs.push(s.x[i]); ys.push(s.y[i]);
+        if (s.band) { ys.push(s.band.lo[i]); ys.push(s.band.hi[i]); }
       }
     });
     if (!xs.length) return { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + " " + H + '"></svg>' };
@@ -112,6 +113,16 @@
     // lines + end labels
     var labels = [];
     series.forEach(function (s) {
+      if (!s.band) return;
+      var up = "", dn = [];
+      for (var i = 0; i < s.x.length; i++) {
+        if (opts.logx && !(s.x[i] >= (opts.logMin || 1e-300))) continue;
+        up += (up ? "L" : "M") + X(s.x[i]).toFixed(1) + " " + Y(s.band.hi[i]).toFixed(1);
+        dn.push(X(s.x[i]).toFixed(1) + " " + Y(s.band.lo[i]).toFixed(1));
+      }
+      if (up) g.push('<path d="' + up + "L" + dn.reverse().join("L") + 'Z" fill="' + s.color + '" fill-opacity="0.22" stroke="none"/>');
+    });
+    series.forEach(function (s) {
       var d = "", last = null;
       for (var i = 0; i < s.x.length; i++) {
         if (opts.logx && !(s.x[i] >= (opts.logMin || 1e-300))) continue;
@@ -135,7 +146,7 @@
   function mount(el) {
     var cfg = JSON.parse(el.getAttribute("data-profile-plot"));
     var cache = {};
-    var state = { kind: "mean_prof", col: null, cases: cfg.cases.map(function (_, i) { return cfg.initial ? cfg.initial.indexOf(i) >= 0 : (i === 0 || i === cfg.cases.length - 1); }), logx: true, xvar: "y^+", premult: false };
+    var state = { kind: "mean_prof", col: null, cases: cfg.cases.map(function (_, i) { return cfg.initial ? cfg.initial.indexOf(i) >= 0 : (i === 0 || i === cfg.cases.length - 1); }), logx: true, xvar: "y^+", premult: false, unc: 0 };
     var CTRL = "font: 14px Inter, system-ui, sans-serif; color: #111827";
     el.innerHTML =
       '<div style="display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-bottom: 12px; ' + CTRL + '">' +
@@ -144,6 +155,7 @@
       '<label>x-axis <select data-x style="' + CTRL + '; margin-left: 6px; padding: 6px 8px; border: 1px solid #D6D3CD; border-radius: 6px; background: #fff"><option value="y^+">y⁺</option><option value="y/delta">y/δ</option></select></label>' +
       '<label style="display: inline-flex; gap: 6px; align-items: center"><input type="checkbox" data-l checked> log x</label>' +
       '<label style="display: inline-flex; gap: 6px; align-items: center"><input type="checkbox" data-p> premultiply by y⁺</label>' +
+      '<label>Uncertainty <select data-u style="' + CTRL + '; margin-left: 6px; padding: 6px 8px; border: 1px solid #D6D3CD; border-radius: 6px; background: #fff"><option value="0">off</option><option value="1">±1σ</option><option value="2">±2σ</option><option value="10">±10σ (exaggerated)</option></select></label>' +
       "</div>" +
       '<fieldset style="border: 0; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; ' + CTRL + '"><legend style="padding: 0; margin-bottom: 6px; font-weight: 600">' + esc(cfg.caseLabel || "Cases") + "</legend>" +
       cfg.cases.map(function (c, i) {
@@ -152,11 +164,11 @@
       '<div data-plot style="position: relative; background: #fff; border: 1px solid #E7E4DF; border-radius: 6px; padding: 8px"></div>' +
       '<p data-msg style="margin: 8px 0 0; font: 13px Inter, system-ui, sans-serif; color: #5B616B" aria-live="polite"></p>';
     var $ = function (s) { return el.querySelector(s); };
-    var kSel = $("[data-k]"), cSel = $("[data-c]"), xSel = $("[data-x]"), lChk = $("[data-l]"), pChk = $("[data-p]"), plot = $("[data-plot]"), msg = $("[data-msg]");
+    var kSel = $("[data-k]"), cSel = $("[data-c]"), xSel = $("[data-x]"), lChk = $("[data-l]"), pChk = $("[data-p]"), uSel = $("[data-u]"), plot = $("[data-plot]"), msg = $("[data-msg]");
     KINDS.forEach(function (k) { kSel.insertAdjacentHTML("beforeend", '<option value="' + k.key + '">' + esc(k.label) + "</option>"); });
 
-    function load(i) {
-      var url = cfg.cases[i].prefix + state.kind + ".txt";
+    function load(i, kind) {
+      var url = cfg.cases[i].prefix + (kind || state.kind) + ".txt";
       if (!cache[url]) cache[url] = fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status + " " + url); return r.text(); }).then(parse);
       return cache[url];
     }
@@ -164,7 +176,11 @@
       var idx = state.cases.map(function (on, i) { return on ? i : -1; }).filter(function (i) { return i >= 0; });
       if (!idx.length) { plot.innerHTML = ""; msg.textContent = "Select at least one case."; return; }
       msg.textContent = "Loading…";
-      Promise.all(idx.map(load)).then(function (files) {
+      var sdKind = state.kind.replace(/_prof$/, "_stdev");
+      var jobs = idx.map(function (i) { return load(i); });
+      var sdJobs = state.unc ? idx.map(function (i) { return load(i, sdKind).catch(function () { return null; }); }) : [];
+      Promise.all(jobs.concat(sdJobs)).then(function (all) {
+        var files = all.slice(0, idx.length), sds = all.slice(idx.length);
         var cols = files[0].columns.slice(2);
         if (cSel.dataset.kind !== state.kind) {
           cSel.innerHTML = cols.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c.replace(/_/g, " ")) + "</option>"; }).join("");
@@ -175,13 +191,20 @@
         var series = files.map(function (f, j) {
           var i = idx[j];
           var yv = f.data[state.col], yp = f.data["y^+"];
+          var band = null, sd = sds[j] && sds[j].data[state.col];
+          if (state.unc && sd && sd.length === yv.length) {
+            var k = state.unc, mult = state.premult ? yp : null;
+            band = { lo: yv.map(function (v, n) { return (v - k * sd[n]) * (mult ? mult[n] : 1); }),
+                     hi: yv.map(function (v, n) { return (v + k * sd[n]) * (mult ? mult[n] : 1); }) };
+          }
           if (state.premult) yv = yv.map(function (v, n) { return v * yp[n]; });
-          return { label: cfg.cases[i].label, color: cfg.cases[i].color || COLORS[i % COLORS.length], dash: cfg.cases[i].dash, x: f.data[state.xvar], y: yv };
+          return { band: band, label: cfg.cases[i].label, color: cfg.cases[i].color || COLORS[i % COLORS.length], dash: cfg.cases[i].dash, x: f.data[state.xvar], y: yv };
         });
         var w = Math.max(320, Math.min(900, plot.clientWidth - 16));
         var r = render(series, { width: w, height: Math.round(w * 0.58), legendWidth: cfg.legendWidth, logx: state.logx, logMin: LOGMIN[state.xvar], xlabel: state.xvar === "y^+" ? "y⁺" : "y/δ", ylabel: (state.premult ? "y⁺ × " : "") + state.col.replace(/_/g, " ") + "  (wall units)" });
         plot.innerHTML = r.svg;
-        msg.textContent = "Showing " + (state.premult ? "y⁺ × " : "") + state.col.replace(/_/g, " ") + " for " + series.length + " case" + (series.length > 1 ? "s" : "") + ". Data are read from the files listed below.";
+        msg.textContent = "Showing " + (state.premult ? "y⁺ × " : "") + state.col.replace(/_/g, " ") + " for " + series.length + " case" + (series.length > 1 ? "s" : "") +
+          (state.unc ? "; shaded band = ±" + state.unc + "σ statistical uncertainty" + (state.unc === 10 ? " (exaggerated 10×; the true ±1σ band is often thinner than the line)" : "") : "") + ". Data are read from the files listed below.";
         hover(plot.querySelector("svg"), r, series);
       }).catch(function (e) {
         msg.textContent = location.protocol === "file:"
@@ -206,6 +229,7 @@
         if (!best) return;
         var cx = r.X(best.s.x[best.i]), cy = r.Y(best.s.y[best.i]);
         var txt = best.s.label + ":  " + (state.xvar === "y^+" ? "y⁺" : "y/δ") + " = " + fmt(best.s.x[best.i]) + ",  " + fmt(best.s.y[best.i]);
+        if (best.s.band) txt += " ± " + fmt((best.s.band.hi[best.i] - best.s.band.lo[best.i]) / 2);
         var tx = Math.min(cx + 10, r.box.W - 8 - txt.length * 6.6);
         layer.innerHTML = '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="' + best.s.color + '" stroke="#fff" stroke-width="1.5"/>' +
           '<rect x="' + (tx - 6) + '" y="' + (cy - 30) + '" width="' + (txt.length * 6.6 + 12) + '" height="22" rx="4" fill="#111827" opacity="0.88"/>' +
@@ -218,6 +242,7 @@
     xSel.addEventListener("change", function () { state.xvar = xSel.value; draw(); });
     lChk.addEventListener("change", function () { state.logx = lChk.checked; draw(); });
     pChk.addEventListener("change", function () { state.premult = pChk.checked; draw(); });
+    uSel.addEventListener("change", function () { state.unc = +uSel.value; draw(); });
     el.querySelectorAll("[data-case]").forEach(function (c) { c.addEventListener("change", function () { state.cases[+c.dataset.case] = c.checked; draw(); }); });
     var t; root.addEventListener && root.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(draw, 200); });
     draw();
