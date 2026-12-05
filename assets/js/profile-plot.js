@@ -135,7 +135,7 @@
   function mount(el) {
     var cfg = JSON.parse(el.getAttribute("data-profile-plot"));
     var cache = {};
-    var state = { kind: "mean_prof", col: null, cases: cfg.cases.map(function (_, i) { return i === 0 || i === cfg.cases.length - 1; }), logx: true, xvar: "y^+" };
+    var state = { kind: "mean_prof", col: null, cases: cfg.cases.map(function (_, i) { return i === 0 || i === cfg.cases.length - 1; }), logx: true, xvar: "y^+", premult: false };
     var CTRL = "font: 14px Inter, system-ui, sans-serif; color: #111827";
     el.innerHTML =
       '<div style="display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-bottom: 12px; ' + CTRL + '">' +
@@ -143,6 +143,7 @@
       '<label><select data-c style="' + CTRL + '; padding: 6px 8px; border: 1px solid #D6D3CD; border-radius: 6px; background: #fff"></select></label>' +
       '<label>x-axis <select data-x style="' + CTRL + '; margin-left: 6px; padding: 6px 8px; border: 1px solid #D6D3CD; border-radius: 6px; background: #fff"><option value="y^+">y⁺</option><option value="y/delta">y/δ</option></select></label>' +
       '<label style="display: inline-flex; gap: 6px; align-items: center"><input type="checkbox" data-l checked> log x</label>' +
+      '<label style="display: inline-flex; gap: 6px; align-items: center"><input type="checkbox" data-p> premultiply by y⁺</label>' +
       "</div>" +
       '<fieldset style="border: 0; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; ' + CTRL + '"><legend style="padding: 0; margin-bottom: 6px; font-weight: 600">' + esc(cfg.caseLabel || "Cases") + "</legend>" +
       cfg.cases.map(function (c, i) {
@@ -151,7 +152,7 @@
       '<div data-plot style="position: relative; background: #fff; border: 1px solid #E7E4DF; border-radius: 6px; padding: 8px"></div>' +
       '<p data-msg style="margin: 8px 0 0; font: 13px Inter, system-ui, sans-serif; color: #5B616B" aria-live="polite"></p>';
     var $ = function (s) { return el.querySelector(s); };
-    var kSel = $("[data-k]"), cSel = $("[data-c]"), xSel = $("[data-x]"), lChk = $("[data-l]"), plot = $("[data-plot]"), msg = $("[data-msg]");
+    var kSel = $("[data-k]"), cSel = $("[data-c]"), xSel = $("[data-x]"), lChk = $("[data-l]"), pChk = $("[data-p]"), plot = $("[data-plot]"), msg = $("[data-msg]");
     KINDS.forEach(function (k) { kSel.insertAdjacentHTML("beforeend", '<option value="' + k.key + '">' + esc(k.label) + "</option>"); });
 
     function load(i) {
@@ -173,12 +174,14 @@
         }
         var series = files.map(function (f, j) {
           var i = idx[j];
-          return { label: cfg.cases[i].label, color: COLORS[i % COLORS.length], x: f.data[state.xvar], y: f.data[state.col] };
+          var yv = f.data[state.col], yp = f.data["y^+"];
+          if (state.premult) yv = yv.map(function (v, n) { return v * yp[n]; });
+          return { label: cfg.cases[i].label, color: COLORS[i % COLORS.length], x: f.data[state.xvar], y: yv };
         });
         var w = Math.max(320, Math.min(900, plot.clientWidth - 16));
-        var r = render(series, { width: w, height: Math.round(w * 0.58), logx: state.logx, logMin: LOGMIN[state.xvar], xlabel: state.xvar === "y^+" ? "y⁺" : "y/δ", ylabel: state.col.replace(/_/g, " ") + "  (wall units)" });
+        var r = render(series, { width: w, height: Math.round(w * 0.58), logx: state.logx, logMin: LOGMIN[state.xvar], xlabel: state.xvar === "y^+" ? "y⁺" : "y/δ", ylabel: (state.premult ? "y⁺ × " : "") + state.col.replace(/_/g, " ") + "  (wall units)" });
         plot.innerHTML = r.svg;
-        msg.textContent = "Showing " + state.col.replace(/_/g, " ") + " for " + series.length + " case" + (series.length > 1 ? "s" : "") + ". Data are read from the files listed below.";
+        msg.textContent = "Showing " + (state.premult ? "y⁺ × " : "") + state.col.replace(/_/g, " ") + " for " + series.length + " case" + (series.length > 1 ? "s" : "") + ". Data are read from the files listed below.";
         hover(plot.querySelector("svg"), r, series);
       }).catch(function (e) {
         msg.textContent = location.protocol === "file:"
@@ -214,6 +217,7 @@
     cSel.addEventListener("change", function () { state.col = cSel.value; draw(); });
     xSel.addEventListener("change", function () { state.xvar = xSel.value; draw(); });
     lChk.addEventListener("change", function () { state.logx = lChk.checked; draw(); });
+    pChk.addEventListener("change", function () { state.premult = pChk.checked; draw(); });
     el.querySelectorAll("[data-case]").forEach(function (c) { c.addEventListener("change", function () { state.cases[+c.dataset.case] = c.checked; draw(); }); });
     var t; root.addEventListener && root.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(draw, 200); });
     draw();
