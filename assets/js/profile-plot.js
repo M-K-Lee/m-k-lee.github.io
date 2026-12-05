@@ -81,7 +81,7 @@
     }
     var Y = function (v) { return m.t + (1 - (v - y0) / (y1 - y0)) * ph; };
     var g = [];
-    g.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + " " + H + '" font-family="Inter, system-ui, sans-serif" font-size="12" role="img" aria-label="' + esc(opts.ylabel + " versus " + opts.xlabel) + '">');
+    g.push('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + " " + H + '" style="display: block; width: 100%; height: auto" font-family="Inter, system-ui, sans-serif" font-size="12" role="img" aria-label="' + esc(opts.ylabel + " versus " + opts.xlabel) + '">');
     // y grid + ticks
     niceTicks(y0, y1, 6).forEach(function (t) {
       var y = Y(t).toFixed(1);
@@ -200,7 +200,7 @@
           if (state.premult) yv = yv.map(function (v, n) { return v * yp[n]; });
           return { band: band, label: cfg.cases[i].label, color: cfg.cases[i].color || COLORS[i % COLORS.length], dash: cfg.cases[i].dash, x: f.data[state.xvar], y: yv };
         });
-        var w = Math.max(320, Math.min(900, plot.clientWidth - 16));
+        var w = Math.max(280, Math.min(900, plot.clientWidth - 16));
         var r = render(series, { width: w, height: Math.round(w * 0.58), legendWidth: cfg.legendWidth, logx: state.logx, logMin: LOGMIN[state.xvar], xlabel: state.xvar === "y^+" ? "y⁺" : "y/δ", ylabel: (state.premult ? "y⁺ × " : "") + state.col.replace(/_/g, " ") + "  (wall units)" });
         plot.innerHTML = r.svg;
         msg.textContent = "Showing " + (state.premult ? "y⁺ × " : "") + state.col.replace(/_/g, " ") + " for " + series.length + " case" + (series.length > 1 ? "s" : "") +
