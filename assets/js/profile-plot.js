@@ -58,7 +58,7 @@
   // series: [{label, color, x:[], y:[]}]; opts: {width, height, logx, xlabel, ylabel}
   function render(series, opts) {
     var W = opts.width || 720, H = opts.height || 420;
-    var m = { l: 64, r: 96, t: 16, b: 48 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+    var m = { l: 64, r: opts.legendWidth || 96, t: 16, b: 48 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
     var xs = [], ys = [];
     series.forEach(function (s) {
       for (var i = 0; i < s.x.length; i++) {
@@ -118,13 +118,13 @@
         d += (d ? "L" : "M") + X(s.x[i]).toFixed(1) + " " + Y(s.y[i]).toFixed(1);
         last = i;
       }
-      g.push('<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round"/>');
-      if (last !== null) labels.push({ y: Y(s.y[last]), x: X(s.x[last]), text: s.label, color: s.color });
+      g.push('<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="2" stroke-linejoin="round"' + (s.dash ? ' stroke-dasharray="' + s.dash + '"' : "") + "/>");
+      if (last !== null) labels.push({ y: Y(s.y[last]), x: X(s.x[last]), text: s.label, color: s.color, dash: s.dash });
     });
     // legend in case order, top of the right margin (end-of-line labels collide when curves end close together)
     labels.forEach(function (l, k) {
       var ly = m.t + 10 + k * 18;
-      g.push('<line x1="' + (m.l + pw + 12) + '" x2="' + (m.l + pw + 30) + '" y1="' + ly + '" y2="' + ly + '" stroke="' + l.color + '" stroke-width="2.5"/>');
+      g.push('<line x1="' + (m.l + pw + 12) + '" x2="' + (m.l + pw + 30) + '" y1="' + ly + '" y2="' + ly + '" stroke="' + l.color + '" stroke-width="2.5"' + (l.dash ? ' stroke-dasharray="' + l.dash + '"' : "") + "/>");
       g.push('<text x="' + (m.l + pw + 36) + '" y="' + ly + '" dy="0.32em" fill="#111827">' + esc(l.text) + "</text>");
     });
     g.push('<g class="pp-hover"></g></svg>');
@@ -135,7 +135,7 @@
   function mount(el) {
     var cfg = JSON.parse(el.getAttribute("data-profile-plot"));
     var cache = {};
-    var state = { kind: "mean_prof", col: null, cases: cfg.cases.map(function (_, i) { return i === 0 || i === cfg.cases.length - 1; }), logx: true, xvar: "y^+", premult: false };
+    var state = { kind: "mean_prof", col: null, cases: cfg.cases.map(function (_, i) { return cfg.initial ? cfg.initial.indexOf(i) >= 0 : (i === 0 || i === cfg.cases.length - 1); }), logx: true, xvar: "y^+", premult: false };
     var CTRL = "font: 14px Inter, system-ui, sans-serif; color: #111827";
     el.innerHTML =
       '<div style="display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-bottom: 12px; ' + CTRL + '">' +
@@ -147,7 +147,7 @@
       "</div>" +
       '<fieldset style="border: 0; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; ' + CTRL + '"><legend style="padding: 0; margin-bottom: 6px; font-weight: 600">' + esc(cfg.caseLabel || "Cases") + "</legend>" +
       cfg.cases.map(function (c, i) {
-        return '<label style="display: inline-flex; gap: 6px; align-items: center"><input type="checkbox" data-case="' + i + '"' + (state.cases[i] ? " checked" : "") + '><span style="display: inline-block; width: 14px; height: 3px; background: ' + COLORS[i % COLORS.length] + '"></span>' + esc(c.label) + "</label>";
+        return '<label style="display: inline-flex; gap: 6px; align-items: center"><input type="checkbox" data-case="' + i + '"' + (state.cases[i] ? " checked" : "") + '><svg width="18" height="6" aria-hidden="true"><line x1="0" x2="18" y1="3" y2="3" stroke="' + (c.color || COLORS[i % COLORS.length]) + '" stroke-width="3"' + (c.dash ? ' stroke-dasharray="' + c.dash + '"' : "") + '/></svg>' + esc(c.label) + "</label>";
       }).join("") + "</fieldset>" +
       '<div data-plot style="position: relative; background: #fff; border: 1px solid #E7E4DF; border-radius: 6px; padding: 8px"></div>' +
       '<p data-msg style="margin: 8px 0 0; font: 13px Inter, system-ui, sans-serif; color: #5B616B" aria-live="polite"></p>';
@@ -176,10 +176,10 @@
           var i = idx[j];
           var yv = f.data[state.col], yp = f.data["y^+"];
           if (state.premult) yv = yv.map(function (v, n) { return v * yp[n]; });
-          return { label: cfg.cases[i].label, color: COLORS[i % COLORS.length], x: f.data[state.xvar], y: yv };
+          return { label: cfg.cases[i].label, color: cfg.cases[i].color || COLORS[i % COLORS.length], dash: cfg.cases[i].dash, x: f.data[state.xvar], y: yv };
         });
         var w = Math.max(320, Math.min(900, plot.clientWidth - 16));
-        var r = render(series, { width: w, height: Math.round(w * 0.58), logx: state.logx, logMin: LOGMIN[state.xvar], xlabel: state.xvar === "y^+" ? "y⁺" : "y/δ", ylabel: (state.premult ? "y⁺ × " : "") + state.col.replace(/_/g, " ") + "  (wall units)" });
+        var r = render(series, { width: w, height: Math.round(w * 0.58), legendWidth: cfg.legendWidth, logx: state.logx, logMin: LOGMIN[state.xvar], xlabel: state.xvar === "y^+" ? "y⁺" : "y/δ", ylabel: (state.premult ? "y⁺ × " : "") + state.col.replace(/_/g, " ") + "  (wall units)" });
         plot.innerHTML = r.svg;
         msg.textContent = "Showing " + (state.premult ? "y⁺ × " : "") + state.col.replace(/_/g, " ") + " for " + series.length + " case" + (series.length > 1 ? "s" : "") + ". Data are read from the files listed below.";
         hover(plot.querySelector("svg"), r, series);
