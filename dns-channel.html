@@ -56,10 +56,10 @@ a{color:#A50D25;text-decoration:none}a:hover{color:#7A0A1C;text-decoration:under
 <p style="margin: 0; font-size: 15px; color: #374151"><span style="font-weight: 600">Mirror site:</span> <a href="http://turbulence.oden.utexas.edu">turbulence.oden.utexas.edu</a></p>
 </div>
 
-<div role="img" aria-label="Placeholder for an interactive mean velocity profile plot" style="border: 1px solid #E7E4DF; border-radius: 6px; height: 320px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #F1EFEB; color: #5B616B; font-size: 14px; text-align: center; padding: 24px; box-sizing: border-box">
-<span style="font-weight: 600; color: #111827">Mean velocity U<sup>+</sup> vs. y<sup>+</sup> — all Re<sub>τ</sub></span>
-<span>[Interactive plot drawn from the files below: toggle Re<sub>τ</sub> and quantity]</span>
-</div>
+<section aria-labelledby="plot-h" style="display: flex; flex-direction: column; gap: 12px">
+<h2 id="plot-h" style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 26px; color: #1E3550">Explore the profiles</h2>
+<div data-profile-plot='{"caseLabel": "Re_τ", "cases": [{"label": "180", "prefix": "data/channel/Re0180/LM_Channel_0180_"}, {"label": "550", "prefix": "data/channel/Re0550/LM_Channel_0550_"}, {"label": "1000", "prefix": "data/channel/Re1000/LM_Channel_1000_"}, {"label": "2000", "prefix": "data/channel/Re2000/LM_Channel_2000_"}, {"label": "5200", "prefix": "data/channel/Re5200/LM_Channel_5200_"}]}'><p style="margin: 0; font-size: 14px; color: #5B616B">Interactive plot loading… (needs JavaScript)</p></div>
+</section>
 
 <section style="display: flex; flex-direction: column; gap: 16px">
 <h2 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 26px; color: #1E3550">Download profiles</h2>
@@ -149,5 +149,6 @@ a{color:#A50D25;text-decoration:none}a:hover{color:#7A0A1C;text-decoration:under
 </div>
 </footer>
 </div>
+<script src="assets/js/profile-plot.js" defer></script>
 </body>
 </html>
