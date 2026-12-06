@@ -23,8 +23,8 @@
     var cols = null, rows = [];
     text.split(/\r?\n/).forEach(function (line) {
       if (line.charAt(0) === "%") {
-        var t = line.slice(1).trim().split(/\s+/);
-        if (t[0] === "y/delta") cols = t;
+        var t = line.slice(1).trim();
+        if (!rows.length && t && !/^-+$/.test(t)) cols = t.split(/\s+/);
       } else if (line.trim()) {
         var v = line.trim().split(/\s+/).map(Number);
         if (v.every(isFinite)) rows.push(v);
@@ -146,15 +146,20 @@
   function mount(el) {
     var cfg = JSON.parse(el.getAttribute("data-profile-plot"));
     var cache = {};
-    var state = { kind: "mean_prof", col: null, cases: cfg.cases.map(function (_, i) { return cfg.initial ? cfg.initial.indexOf(i) >= 0 : (i === 0 || i === cfg.cases.length - 1); }), logx: true, xvar: "y^+", premult: false, unc: 0 };
+    var kinds = cfg.kinds || KINDS;
+    var xvars = cfg.xvars || [{ key: "y^+", label: "y⁺", logMin: 0.1 }, { key: "y/delta", label: "y/δ", logMin: 1e-4 }];
+    var pre = cfg.premult || { key: "y^+", label: "y⁺" };
+    var units = cfg.units || "wall units";
+    var xinfo = function () { return xvars.filter(function (x) { return x.key === state.xvar; })[0]; };
+    var state = { kind: kinds[0].key, col: null, cases: cfg.cases.map(function (_, i) { return cfg.initial ? cfg.initial.indexOf(i) >= 0 : (i === 0 || i === cfg.cases.length - 1); }), logx: true, xvar: xvars[0].key, premult: false, unc: 0 };
     var CTRL = "font: 14px Inter, system-ui, sans-serif; color: #111827";
     el.innerHTML =
       '<div style="display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-bottom: 12px; ' + CTRL + '">' +
       '<label>Quantity <select data-k style="' + CTRL + '; margin-left: 6px; padding: 6px 8px; border: 1px solid #D6D3CD; border-radius: 6px; background: #fff"></select></label>' +
       '<label><select data-c style="' + CTRL + '; padding: 6px 8px; border: 1px solid #D6D3CD; border-radius: 6px; background: #fff"></select></label>' +
-      '<label>x-axis <select data-x style="' + CTRL + '; margin-left: 6px; padding: 6px 8px; border: 1px solid #D6D3CD; border-radius: 6px; background: #fff"><option value="y^+">y⁺</option><option value="y/delta">y/δ</option></select></label>' +
+      '<label>x-axis <select data-x style="' + CTRL + '; margin-left: 6px; padding: 6px 8px; border: 1px solid #D6D3CD; border-radius: 6px; background: #fff">' + xvars.map(function (x) { return '<option value="' + esc(x.key) + '">' + esc(x.label) + "</option>"; }).join("") + '</select></label>' +
       '<label style="display: inline-flex; gap: 6px; align-items: center"><input type="checkbox" data-l checked> log x</label>' +
-      '<label style="display: inline-flex; gap: 6px; align-items: center"><input type="checkbox" data-p> premultiply by y⁺</label>' +
+      '<label style="display: inline-flex; gap: 6px; align-items: center"><input type="checkbox" data-p> premultiply by ' + esc(pre.label) + '</label>' +
       '<label>Uncertainty <select data-u style="' + CTRL + '; margin-left: 6px; padding: 6px 8px; border: 1px solid #D6D3CD; border-radius: 6px; background: #fff"><option value="0">off</option><option value="1">±1σ</option><option value="2">±2σ</option><option value="10">±10σ (exaggerated)</option></select></label>' +
       "</div>" +
       '<fieldset style="border: 0; margin: 0 0 8px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; ' + CTRL + '"><legend style="padding: 0; margin-bottom: 6px; font-weight: 600">' + esc(cfg.caseLabel || "Cases") + "</legend>" +
@@ -165,7 +170,7 @@
       '<p data-msg style="margin: 8px 0 0; font: 13px Inter, system-ui, sans-serif; color: #5B616B" aria-live="polite"></p>';
     var $ = function (s) { return el.querySelector(s); };
     var kSel = $("[data-k]"), cSel = $("[data-c]"), xSel = $("[data-x]"), lChk = $("[data-l]"), pChk = $("[data-p]"), uSel = $("[data-u]"), plot = $("[data-plot]"), msg = $("[data-msg]");
-    KINDS.forEach(function (k) { kSel.insertAdjacentHTML("beforeend", '<option value="' + k.key + '">' + esc(k.label) + "</option>"); });
+    kinds.forEach(function (k) { kSel.insertAdjacentHTML("beforeend", '<option value="' + k.key + '">' + esc(k.label) + "</option>"); });
 
     function load(i, kind) {
       var url = cfg.cases[i].prefix + (kind || state.kind) + ".txt";
@@ -184,13 +189,13 @@
         var cols = files[0].columns.slice(2);
         if (cSel.dataset.kind !== state.kind) {
           cSel.innerHTML = cols.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c.replace(/_/g, " ")) + "</option>"; }).join("");
-          var def = KINDS.filter(function (k) { return k.key === state.kind; })[0].def;
+          var def = kinds.filter(function (k) { return k.key === state.kind; })[0].def;
           state.col = cols.indexOf(state.col) >= 0 ? state.col : (cols.indexOf(def) >= 0 ? def : cols[0]);
           cSel.value = state.col; cSel.dataset.kind = state.kind;
         }
         var series = files.map(function (f, j) {
           var i = idx[j];
-          var yv = f.data[state.col], yp = f.data["y^+"];
+          var yv = f.data[state.col], yp = f.data[pre.key];
           var band = null, sd = sds[j] && sds[j].data[state.col];
           if (state.unc && sd && sd.length === yv.length) {
             var k = state.unc, mult = state.premult ? yp : null;
@@ -201,10 +206,12 @@
           return { band: band, label: cfg.cases[i].label, color: cfg.cases[i].color || COLORS[i % COLORS.length], dash: cfg.cases[i].dash, x: f.data[state.xvar], y: yv };
         });
         var w = Math.max(280, Math.min(900, plot.clientWidth - 16));
-        var r = render(series, { width: w, height: Math.round(w * 0.58), legendWidth: cfg.legendWidth, logx: state.logx, logMin: LOGMIN[state.xvar], xlabel: state.xvar === "y^+" ? "y⁺" : "y/δ", ylabel: (state.premult ? "y⁺ × " : "") + state.col.replace(/_/g, " ") + "  (wall units)" });
+        var r = render(series, { width: w, height: Math.round(w * 0.58), legendWidth: cfg.legendWidth, logx: state.logx, logMin: xinfo().logMin || 1e-300, xlabel: xinfo().label, ylabel: (state.premult ? pre.label + " × " : "") + state.col.replace(/_/g, " ") + "  (" + units + ")" });
         plot.innerHTML = r.svg;
-        msg.textContent = "Showing " + (state.premult ? "y⁺ × " : "") + state.col.replace(/_/g, " ") + " for " + series.length + " case" + (series.length > 1 ? "s" : "") +
-          (state.unc ? "; shaded band = ±" + state.unc + "σ statistical uncertainty" + (state.unc === 10 ? " (exaggerated 10×; the true ±1σ band is often thinner than the line)" : "") : "") + ". Data are read from the files listed below.";
+        var nb = series.filter(function (q) { return q.band; }).length;
+        msg.textContent = "Showing " + (state.premult ? pre.label + " × " : "") + state.col.replace(/_/g, " ") + " for " + series.length + " case" + (series.length > 1 ? "s" : "") +
+          (state.unc && !nb ? "; no uncertainty file for this quantity" : "") +
+          (state.unc && nb ? "; shaded band = ±" + state.unc + "σ statistical uncertainty" + (state.unc === 10 ? " (exaggerated 10×; the true ±1σ band is often thinner than the line)" : "") : "") + ". Data are read from the files listed below.";
         hover(plot.querySelector("svg"), r, series);
       }).catch(function (e) {
         msg.textContent = location.protocol === "file:"
@@ -221,14 +228,14 @@
         var best = null;
         series.forEach(function (s) {
           for (var i = 0; i < s.x.length; i++) {
-            if (state.logx && !(s.x[i] >= LOGMIN[state.xvar])) continue;
+            if (state.logx && !(s.x[i] >= (xinfo().logMin || 1e-300))) continue;
             var dx = r.X(s.x[i]) - p.x, dy = r.Y(s.y[i]) - p.y, d = dx * dx + dy * dy;
             if (!best || d < best.d) best = { d: d, s: s, i: i };
           }
         });
         if (!best) return;
         var cx = r.X(best.s.x[best.i]), cy = r.Y(best.s.y[best.i]);
-        var txt = best.s.label + ":  " + (state.xvar === "y^+" ? "y⁺" : "y/δ") + " = " + fmt(best.s.x[best.i]) + ",  " + fmt(best.s.y[best.i]);
+        var txt = best.s.label + ":  " + xinfo().label + " = " + fmt(best.s.x[best.i]) + ",  " + fmt(best.s.y[best.i]);
         if (best.s.band) txt += " ± " + fmt((best.s.band.hi[best.i] - best.s.band.lo[best.i]) / 2);
         var tx = Math.min(cx + 10, r.box.W - 8 - txt.length * 6.6);
         layer.innerHTML = '<circle cx="' + cx + '" cy="' + cy + '" r="4" fill="' + best.s.color + '" stroke="#fff" stroke-width="1.5"/>' +
