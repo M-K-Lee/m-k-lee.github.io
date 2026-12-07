@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rayleigh–Bénard Convection | DNS Database | Lee Research Group</title>
+<meta name="description" content="Lee Research Group for Computational Turbulence, University of Houston">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#FAF9F7}
+a{color:#A50D25;text-decoration:none}a:hover{color:#7A0A1C;text-decoration:underline}
+.menu-panel a{display:block;padding:10px 14px;border-radius:8px}.menu-panel a:hover{background:#F1EFEB;text-decoration:none}
+@media (max-width: 600px){.site-bar{padding:12px 16px !important;gap:10px !important}.site-bar img{height:32px !important}.brand-name{font-size:15px !important}.brand-sub{display:none}.menu-label{display:none}.menu-panel{max-width:calc(100vw - 32px)}}
+.menu summary::-webkit-details-marker{display:none}
+</style>
+</head>
+<body>
+<div style="font-family: Inter, system-ui, sans-serif; color: #111827; background: #FAF9F7; min-height: 100vh">
+
+<header style="background: #FFFFFF; border-top: 4px solid #A50D25; border-bottom: 1px solid #E7E4DF">
+<div class="site-bar" style="max-width: 1160px; margin: 0 auto; padding: 18px 32px; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="index.html" style="display: flex; align-items: center; gap: 12px; color: #111827; text-decoration: none">
+<img src="assets/logos/uh-small.png" alt="University of Houston" style="height: 40px; width: auto; display: block">
+<span class="brand-name" style="font-weight: 600; font-size: 16px; line-height: 1.2">Lee Research Group<br><span class="brand-sub" style="font-weight: 400; font-size: 13px; color: #5B616B">Computational Turbulence · U. of Houston</span></span>
+</a>
+<details class="menu" style="position: relative">
+<summary aria-label="Menu" style="display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 0; border-radius: 6px; background: transparent; color: #111827; font: 600 15px Inter, system-ui, sans-serif; cursor: pointer; list-style: none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><span class="menu-label">Menu</span></summary>
+<nav aria-label="Main" class="menu-panel" style="position: absolute; right: 0; top: 52px; z-index: 20; min-width: 220px; background: #FFFFFF; border: 1px solid #E7E4DF; border-radius: 6px; box-shadow: 0 8px 24px rgba(17, 24, 39, 0.08); padding: 8px; display: flex; flex-direction: column; font-size: 15px; font-weight: 500">
+<a href="research.html" style="color: #111827">Research</a>
+<a href="dns.html" aria-current="page" style="color: #A50D25">DNS Database</a>
+<a href="publications.html" style="color: #111827">Publications</a>
+<a href="news.html" style="color: #111827">News</a>
+<a href="media.html" style="color: #111827">Media</a>
+<a href="people.html" style="color: #111827">People</a>
+<a href="people.html#opening" style="color: #111827">Opening</a>
+<a href="mailto:leemk@uh.edu" style="color: #111827">Contact</a>
+</nav>
+</details>
+</div>
+</header>
+
+<div style="max-width: 1160px; margin: 0 auto; padding: 48px 32px 72px; display: flex; flex-wrap: wrap; gap: 40px">
+
+<nav aria-label="Datasets" style="flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+<a href="dns.html" style="margin: 0 0 8px; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #5B616B">← All datasets</a>
+<a href="dns-channel.html" style="padding: 10px 12px; border-radius: 8px; color: #111827">Plane channel flow</a>
+<a href="dns-couette.html" style="padding: 10px 12px; border-radius: 8px; color: #111827">Plane Couette flow</a>
+<a href="dns-rbc.html" aria-current="page" style="padding: 10px 12px; border-radius: 8px; background: #EEF2F6; color: #1E3550; font-weight: 600">Rayleigh–Bénard convection</a></nav>
+
+<main style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 40px">
+
+<div style="display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 14px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #A50D25">DNS Database</p>
+<h1 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 40px; line-height: 1.15; color: #1E3550">Turbulent Rayleigh–Bénard convection</h1>
+<p style="margin: 0; font-size: 17px; line-height: 1.6; color: #374151">Direct numerical simulations of turbulent Rayleigh–Bénard convection between no-slip isothermal plates at Pr = 1: three Rayleigh numbers, each in up to three horizontal aspect ratios Γ = L/H. Six of the eight cases are available now; 6E6S and 6E6M will follow. Profiles of the mean temperature, the (co)variances, and the budgets of w′θ′, θ′θ′ and the velocity variances with their statistical uncertainty are provided as plain text files, in free-fall units.</p>
+</div>
+
+<section aria-labelledby="plot-h" style="display: flex; flex-direction: column; gap: 12px">
+<h2 id="plot-h" style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 26px; color: #1E3550">Explore the profiles</h2>
+<div data-profile-plot='{"caseLabel": "Case (dotted: small Γ, solid: medium, dashed: large)", "cases": [{"label": "1E5M", "prefix": "data/rbc/1E5M/HL_RBC_1E5M_", "color": "#7896BB"}, {"label": "1E5L", "prefix": "data/rbc/1E5L/HL_RBC_1E5L_", "color": "#7896BB", "dash": "7 4"}, {"label": "6E6L", "prefix": "data/rbc/6E6L/HL_RBC_6E6L_", "color": "#3A5F93", "dash": "7 4"}, {"label": "4E8S", "prefix": "data/rbc/4E8S/HL_RBC_4E8S_", "color": "#0F2440", "dash": "2 4"}, {"label": "4E8M", "prefix": "data/rbc/4E8M/HL_RBC_4E8M_", "color": "#0F2440"}, {"label": "4E8L", "prefix": "data/rbc/4E8L/HL_RBC_4E8L_", "color": "#0F2440", "dash": "7 4"}], "initial": [1, 2, 5], "legendWidth": 96, "units": "free-fall units", "xvars": [{"key": "z^+", "label": "z⁺ = z/δθ", "logMin": 0.001}, {"key": "z/H", "label": "z/H", "logMin": 1e-05}], "premult": {"key": "z^+", "label": "z⁺"}, "kinds": [{"key": "budget_wt_prof", "label": "Budget of w′θ′", "def": "Pressure_Transport"}, {"key": "budget_tt_prof", "label": "Budget of θ′θ′", "def": "Production"}, {"key": "budget_uu_prof", "label": "Budget of u′u′", "def": "Pressure_Strain"}, {"key": "budget_vv_prof", "label": "Budget of v′v′", "def": "Pressure_Strain"}, {"key": "budget_ww_prof", "label": "Budget of w′w′", "def": "Production"}, {"key": "fluc_prof", "label": "(Co)variances", "def": "w&#39;theta&#39;"}, {"key": "mean_prof", "label": "Mean temperature", "def": "Theta"}]}'><p style="margin: 0; font-size: 14px; color: #5B616B">Interactive plot loading… (needs JavaScript)</p></div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 26px; color: #1E3550">Download profiles</h2>
+<div style="overflow-x: auto; background: #FFFFFF; border: 1px solid #E7E4DF; border-radius: 6px">
+<table style="width: 100%; min-width: 860px; border-collapse: collapse; font-size: 14px">
+<thead>
+<tr style="background: #EEF2F6; color: #1E3550; text-align: left">
+<th scope="col" style="padding: 12px 16px; font-weight: 600">Case</th>
+<th scope="col" style="padding: 12px 16px; font-weight: 600">Ra</th>
+<th scope="col" style="padding: 12px 16px; font-weight: 600">Γ</th>
+<th scope="col" style="padding: 12px 16px; font-weight: 600">Mean &amp; variances</th>
+<th scope="col" style="padding: 12px 16px; font-weight: 600">Budget of w′θ′</th>
+<th scope="col" style="padding: 12px 16px; font-weight: 600">Budget of θ′θ′</th>
+<th scope="col" style="padding: 12px 16px; font-weight: 600">Budget of u′u′</th>
+<th scope="col" style="padding: 12px 16px; font-weight: 600">Budget of v′v′</th>
+<th scope="col" style="padding: 12px 16px; font-weight: 600">Budget of w′w′</th>
+</tr>
+</thead>
+<tbody>
+<tr style="border-top: 1px solid #E7E4DF">
+<th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 600; white-space: nowrap">1E5M</th>
+<td style="padding: 12px 16px; white-space: nowrap">1×10⁵</td>
+<td style="padding: 12px 16px">3.9</td>
+<td style="padding: 12px 16px"><a href="data/rbc/1E5M/HL_RBC_1E5M_mean_prof.txt">Θ</a> · <a href="data/rbc/1E5M/HL_RBC_1E5M_fluc_prof.txt">(co)variances</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/1E5M/HL_RBC_1E5M_budget_wt_prof.txt">avg</a> · <a href="data/rbc/1E5M/HL_RBC_1E5M_budget_wt_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/1E5M/HL_RBC_1E5M_budget_tt_prof.txt">avg</a> · <a href="data/rbc/1E5M/HL_RBC_1E5M_budget_tt_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/1E5M/HL_RBC_1E5M_budget_uu_prof.txt">avg</a> · <a href="data/rbc/1E5M/HL_RBC_1E5M_budget_uu_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/1E5M/HL_RBC_1E5M_budget_vv_prof.txt">avg</a> · <a href="data/rbc/1E5M/HL_RBC_1E5M_budget_vv_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/1E5M/HL_RBC_1E5M_budget_ww_prof.txt">avg</a> · <a href="data/rbc/1E5M/HL_RBC_1E5M_budget_ww_stdev.txt">σ</a></td>
+</tr>
+<tr style="border-top: 1px solid #E7E4DF">
+<th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 600; white-space: nowrap">1E5L</th>
+<td style="padding: 12px 16px; white-space: nowrap">1×10⁵</td>
+<td style="padding: 12px 16px">31.4</td>
+<td style="padding: 12px 16px"><a href="data/rbc/1E5L/HL_RBC_1E5L_mean_prof.txt">Θ</a> · <a href="data/rbc/1E5L/HL_RBC_1E5L_fluc_prof.txt">(co)variances</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/1E5L/HL_RBC_1E5L_budget_wt_prof.txt">avg</a> · <a href="data/rbc/1E5L/HL_RBC_1E5L_budget_wt_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/1E5L/HL_RBC_1E5L_budget_tt_prof.txt">avg</a> · <a href="data/rbc/1E5L/HL_RBC_1E5L_budget_tt_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/1E5L/HL_RBC_1E5L_budget_uu_prof.txt">avg</a> · <a href="data/rbc/1E5L/HL_RBC_1E5L_budget_uu_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/1E5L/HL_RBC_1E5L_budget_vv_prof.txt">avg</a> · <a href="data/rbc/1E5L/HL_RBC_1E5L_budget_vv_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/1E5L/HL_RBC_1E5L_budget_ww_prof.txt">avg</a> · <a href="data/rbc/1E5L/HL_RBC_1E5L_budget_ww_stdev.txt">σ</a></td>
+</tr>
+<tr style="border-top: 1px solid #E7E4DF">
+<th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 600; white-space: nowrap">6E6L</th>
+<td style="padding: 12px 16px; white-space: nowrap">6×10⁶</td>
+<td style="padding: 12px 16px">15.7</td>
+<td style="padding: 12px 16px"><a href="data/rbc/6E6L/HL_RBC_6E6L_mean_prof.txt">Θ</a> · <a href="data/rbc/6E6L/HL_RBC_6E6L_fluc_prof.txt">(co)variances</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/6E6L/HL_RBC_6E6L_budget_wt_prof.txt">avg</a> · <a href="data/rbc/6E6L/HL_RBC_6E6L_budget_wt_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/6E6L/HL_RBC_6E6L_budget_tt_prof.txt">avg</a> · <a href="data/rbc/6E6L/HL_RBC_6E6L_budget_tt_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/6E6L/HL_RBC_6E6L_budget_uu_prof.txt">avg</a> · <a href="data/rbc/6E6L/HL_RBC_6E6L_budget_uu_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/6E6L/HL_RBC_6E6L_budget_vv_prof.txt">avg</a> · <a href="data/rbc/6E6L/HL_RBC_6E6L_budget_vv_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/6E6L/HL_RBC_6E6L_budget_ww_prof.txt">avg</a> · <a href="data/rbc/6E6L/HL_RBC_6E6L_budget_ww_stdev.txt">σ</a></td>
+</tr>
+<tr style="border-top: 1px solid #E7E4DF">
+<th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 600; white-space: nowrap">4E8S</th>
+<td style="padding: 12px 16px; white-space: nowrap">4×10⁸</td>
+<td style="padding: 12px 16px">1.0</td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8S/HL_RBC_4E8S_mean_prof.txt">Θ</a> · <a href="data/rbc/4E8S/HL_RBC_4E8S_fluc_prof.txt">(co)variances</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8S/HL_RBC_4E8S_budget_wt_prof.txt">avg</a> · <a href="data/rbc/4E8S/HL_RBC_4E8S_budget_wt_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8S/HL_RBC_4E8S_budget_tt_prof.txt">avg</a> · <a href="data/rbc/4E8S/HL_RBC_4E8S_budget_tt_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8S/HL_RBC_4E8S_budget_uu_prof.txt">avg</a> · <a href="data/rbc/4E8S/HL_RBC_4E8S_budget_uu_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8S/HL_RBC_4E8S_budget_vv_prof.txt">avg</a> · <a href="data/rbc/4E8S/HL_RBC_4E8S_budget_vv_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8S/HL_RBC_4E8S_budget_ww_prof.txt">avg</a> · <a href="data/rbc/4E8S/HL_RBC_4E8S_budget_ww_stdev.txt">σ</a></td>
+</tr>
+<tr style="border-top: 1px solid #E7E4DF">
+<th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 600; white-space: nowrap">4E8M</th>
+<td style="padding: 12px 16px; white-space: nowrap">4×10⁸</td>
+<td style="padding: 12px 16px">3.9</td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8M/HL_RBC_4E8M_mean_prof.txt">Θ</a> · <a href="data/rbc/4E8M/HL_RBC_4E8M_fluc_prof.txt">(co)variances</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8M/HL_RBC_4E8M_budget_wt_prof.txt">avg</a> · <a href="data/rbc/4E8M/HL_RBC_4E8M_budget_wt_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8M/HL_RBC_4E8M_budget_tt_prof.txt">avg</a> · <a href="data/rbc/4E8M/HL_RBC_4E8M_budget_tt_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8M/HL_RBC_4E8M_budget_uu_prof.txt">avg</a> · <a href="data/rbc/4E8M/HL_RBC_4E8M_budget_uu_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8M/HL_RBC_4E8M_budget_vv_prof.txt">avg</a> · <a href="data/rbc/4E8M/HL_RBC_4E8M_budget_vv_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8M/HL_RBC_4E8M_budget_ww_prof.txt">avg</a> · <a href="data/rbc/4E8M/HL_RBC_4E8M_budget_ww_stdev.txt">σ</a></td>
+</tr>
+<tr style="border-top: 1px solid #E7E4DF">
+<th scope="row" style="padding: 12px 16px; text-align: left; font-weight: 600; white-space: nowrap">4E8L</th>
+<td style="padding: 12px 16px; white-space: nowrap">4×10⁸</td>
+<td style="padding: 12px 16px">15.7</td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8L/HL_RBC_4E8L_mean_prof.txt">Θ</a> · <a href="data/rbc/4E8L/HL_RBC_4E8L_fluc_prof.txt">(co)variances</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8L/HL_RBC_4E8L_budget_wt_prof.txt">avg</a> · <a href="data/rbc/4E8L/HL_RBC_4E8L_budget_wt_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8L/HL_RBC_4E8L_budget_tt_prof.txt">avg</a> · <a href="data/rbc/4E8L/HL_RBC_4E8L_budget_tt_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8L/HL_RBC_4E8L_budget_uu_prof.txt">avg</a> · <a href="data/rbc/4E8L/HL_RBC_4E8L_budget_uu_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8L/HL_RBC_4E8L_budget_vv_prof.txt">avg</a> · <a href="data/rbc/4E8L/HL_RBC_4E8L_budget_vv_stdev.txt">σ</a></td>
+<td style="padding: 12px 16px"><a href="data/rbc/4E8L/HL_RBC_4E8L_budget_ww_prof.txt">avg</a> · <a href="data/rbc/4E8L/HL_RBC_4E8L_budget_ww_stdev.txt">σ</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p style="margin: 0; font-size: 14px; color: #5B616B">Plain-text (ASCII) files; each starts with a header describing the case, the normalization and the columns. Profiles cover the lower half of the layer (they are symmetric about the mid-plane). Dissipation terms are listed as positive numbers. σ: estimated standard deviation due to finite sampling.</p>
+</section>
+
+<section style="border: 1px solid #E7E4DF; border-left-width: 1px; border-radius: 6px; padding: 24px; display: flex; flex-direction: column; gap: 12px; background: #F1EFEB">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">How to cite</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.6">If you use these data, please cite: M. J. Haque and M. Lee, “Spectral dynamics of turbulent heat flux in plane Rayleigh–Bénard convection,” <em>J. Fluid Mech.</em> 1046, A22 (2026). <a href="https://doi.org/10.1017/jfm.2026.12213">doi:10.1017/jfm.2026.12213</a></p>
+</section>
+
+
+</main>
+</div>
+
+<footer style="background: #1E3550; color: #C9D3DF">
+<div style="max-width: 1160px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px">
+<p style="margin: 0">Lee Computational Turbulence Research Group · University of Houston · Data released under CC BY 4.0</p>
+<p style="margin: 0"><a href="mailto:leemk@uh.edu" style="color: #FFFFFF">leemk@uh.edu</a></p>
+</div>
+</footer>
+</div>
+<script src="assets/js/profile-plot.js" defer></script>
+</body>
+</html>
