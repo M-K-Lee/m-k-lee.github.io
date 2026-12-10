@@ -1,6 +1,6 @@
 % Filename : HL_RBC_4E8M_budget_ww_stdev.txt
 % 
-% Description : Uncertainty of the budget profiles of vertical velocity variance <w'w'>
+% Description : Uncertainty of: Budget profiles of vertical velocity variance <w'w'>
 % 
 % The data in this file was extracted from a direct numerical simulation
 % of turbulent Rayleigh-Benard convection between two no-slip isothermal plates,
@@ -33,8 +33,9 @@
 % difference, velocity by the free-fall velocity sqrt(g beta Delta_T H), time by H over that velocity.
 % z/H is the distance from the bottom (hot) plate; z^+ = z/delta_theta.
 % 
-% Estimated uncertainty due to finite statistical sample, expressed as the standard deviation,
-% for the data in HL_RBC_4E8M_budget_ww_prof.txt (method of Oliver et al., Phys. Fluids 26, 035101, 2014).
+% Estimated uncertainty due to finite statistical sample, expressed as the standard deviation
+% (1 sigma) of the time mean, for the data in HL_RBC_4E8M_budget_ww_prof.txt
+% (ARSEL method of Oliver et al., Phys. Fluids 26, 035101, 2014).
 % 
 % -----------End of header---------
 %                      z/H                      z^+               Production               T_vertical             T_interscale       Pressure_Transport          Pressure_Strain                Diffusion              Dissipation                  Balance

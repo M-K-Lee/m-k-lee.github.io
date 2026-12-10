@@ -33,7 +33,9 @@
 % difference, velocity by the free-fall velocity sqrt(g beta Delta_T H), time by H over that velocity.
 % z/H is the distance from the bottom (hot) plate; z^+ = z/delta_theta.
 % 
-% Profiles over the lower half of the layer (0 <= z/H <= 0.5).
+% Statistics from 1500 snapshots, t = 3318 to 4817 (free-fall time units),
+% each folded about the mid-plane before averaging. The lower half (0 <= z/H < 0.5) is listed.
+% Estimated uncertainty of Nu (1 sigma): +-7.20e-02.
 % 
 % -----------End of header---------
 %                      z/H                      z^+                    Theta                dTheta/dz

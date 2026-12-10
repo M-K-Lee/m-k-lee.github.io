@@ -4,10 +4,11 @@
 Usage (from the repository root):
     python3 tools/convert_rbc_profiles.py /path/to/rb_convection
 
-Reads  <src>/stats/budget_summary_and_uncertainty_<case>.h5   (budget terms + uncertainty, mirrored full height)
-       <src>/spectra/budget_spectra_<case>.h5                 (one-point profiles, half height)
+Reads  <src>/spectra/spectra_summary_<case>.h5  (midplane-folded one-point profiles, lower half,
+       with <name>_uncertainty = 1-sigma ARSEL standard error of the time mean for every quantity)
+       <src>/stats/budget_summary_and_uncertainty_<case>.h5  (only for the uncertainty of the budget residual)
 Writes data/rbc/<case>/HL_RBC_<case>_<kind>_{prof,stdev}.txt
-Values are copied unchanged; only the wall distance z/H = z + 0.5 and z+ = z/delta_theta are added.
+Values are copied unchanged; only z+ = z/delta_theta is added.
 """
 import pathlib, sys
 import h5py
@@ -87,41 +88,55 @@ def main(src):
     for case, c in CASES.items():
         out = pathlib.Path("data/rbc") / case
         out.mkdir(parents=True, exist_ok=True)
-        with h5py.File(src / "stats" / f"budget_summary_and_uncertainty_{case}.h5", "r") as f:
-            nh = len(f["z"]) // 2  # profiles are stored mirrored about the mid-plane: keep the lower half
-            for g in ("mean", "uncertainty"):
-                for k, d in f[g].items():
-                    if d.shape[0] == 2 * nh:
-                        a = d[()]
-                        assert np.array_equal(a, a[::-1]), (case, g, k)
-            z = f["z"][:nh] + 0.5
+        with h5py.File(src / "spectra" / f"spectra_summary_{case}.h5", "r") as f:
+            z = f["z_loc"][()]  # distance from the bottom plate, lower half (midplane-folded)
+            assert z[0] == 0 and z[-1] < 0.5 and np.all(np.diff(z) > 0), case
             zp = z / c["dth"]
-            nt = int(f.attrs["Number_of_TimeSteps"])
-            nu_unc = float(f["diagnostics/Nu_uncertainty"][0])
+            nt = int(f.attrs["Number_of_snapshots"])
+            t0, t1 = float(f.attrs["first_time"]), float(f.attrs["last_time"])
+            nu_unc = float(f["dThetadz_mean_uncertainty"][0])
+            sample = [f"Statistics from {nt} snapshots, t = {t0:g} to {t1:g} (free-fall time units),",
+                      "each folded about the mid-plane before averaging. The lower half (0 <= z/H < 0.5) is listed.",
+                      f"Estimated uncertainty of Nu (1 sigma): +-{nu_unc:.2e}."]
+            sd_note = lambda base: ["Estimated uncertainty due to finite statistical sample, expressed as the standard deviation",
+                                    f"(1 sigma) of the time mean, for the data in {base}_prof.txt",
+                                    "(ARSEL method of Oliver et al., Phys. Fluids 26, 035101, 2014)."]
+
+            # The residual (Balance) is not stored in the spectra summary: its mean is the sum of the
+            # terms minus the dissipation, and its uncertainty comes from the stats file (same snapshots).
+            with h5py.File(src / "stats" / f"budget_summary_and_uncertainty_{case}.h5", "r") as g:
+                nh = len(g["z"]) // 2
+                assert np.allclose(g["z"][:nh] + 0.5, z, atol=1e-12), case
+                bal_sd = {v: g[f"uncertainty/{v}_budget"][:nh] for v in BUDGETS}
+                bal_ref = {v: g[f"mean/{v}_budget"][:nh] for v in BUDGETS}
+
+            def get(k, sd=False):
+                var, _, term = k.partition("_")
+                if term == "budget":
+                    if sd:
+                        return bal_sd[var]
+                    terms = [t for t, _ in BUDGETS[var][1] if t != "budget"]
+                    b = sum((-1 if t.startswith("E") else 1) * f[f"{var}_{t}"][()] for t in terms)
+                    assert np.max(np.abs(b - bal_ref[var])) <= 1e-8 * np.max(np.abs(bal_ref[var])), (case, var)
+                    return b
+                return f[k + ("_uncertainty" if sd else "")][()]
+
+            def pair(base, desc, extra, cols, keys):
+                write(out / f"{base}_prof.txt", header(f"{base}_prof.txt", desc, case, c, extra + sample, cols),
+                      [z, zp] + [get(k) for k in keys])
+                write(out / f"{base}_stdev.txt", header(f"{base}_stdev.txt", "Uncertainty of: " + desc, case, c, sd_note(base), cols),
+                      [z, zp] + [get(k, True) for k in keys])
+                return 2
+
             for var, (desc, terms) in BUDGETS.items():
-                cols = ["z/H", "z^+"] + [name for _, name in terms]
-                base = f"HL_RBC_{case}_budget_{var}"
-                extra = [f"Terms in the transport equation of the {desc}, as defined in the paper.",
-                         "Dissipation columns are listed as positive numbers: Balance = (sum of the other terms) - (dissipation).",
-                         "T_vertical: turbulent transport in z; T_interscale: inter-scale transfer in the horizontal directions.",
-                         "Profiles are symmetric about the mid-plane; the lower half (0 <= z/H <= 0.5) is listed.",
-                         f"Statistics from {nt} samples. Estimated uncertainty of Nu: +-{nu_unc:.2e}."]
-                write(out / f"{base}_prof.txt", header(f"{base}_prof.txt", f"Budget profiles of {desc}", case, c, extra, cols),
-                      [z, zp] + [f[f"mean/{var}_{k}"][:nh] for k, _ in terms])
-                extra_s = [f"Estimated uncertainty due to finite statistical sample, expressed as the standard deviation,",
-                           f"for the data in {base}_prof.txt (method of Oliver et al., Phys. Fluids 26, 035101, 2014)."]
-                write(out / f"{base}_stdev.txt", header(f"{base}_stdev.txt", f"Uncertainty of the budget profiles of {desc}", case, c, extra_s, cols),
-                      [z, zp] + [f[f"uncertainty/{var}_{k}"][:nh] for k, _ in terms])
-                n += 2
-        with h5py.File(src / "spectra" / f"budget_spectra_{case}.h5", "r") as f:
-            z = f["z_loc"][()]
-            zp = z / c["dth"]
-            half = ["Profiles over the lower half of the layer (0 <= z/H <= 0.5)."]
-            for kind, items, desc in [("mean", MEAN, "Mean temperature profile"), ("fluc", FLUC, "(Co)variances of temperature, velocity and pressure fluctuations")]:
-                base = f"HL_RBC_{case}_{kind}"
-                cols = ["z/H", "z^+"] + [name for _, name in items]
-                write(out / f"{base}_prof.txt", header(f"{base}_prof.txt", desc, case, c, half, cols), [z, zp] + [f[k][()] for k, _ in items])
-                n += 1
+                n += pair(f"HL_RBC_{case}_budget_{var}", f"Budget profiles of {desc}",
+                          [f"Terms in the transport equation of the {desc}, as defined in the paper.",
+                           "Dissipation columns are listed as positive numbers: Balance = (sum of the other terms) - (dissipation).",
+                           "T_vertical: turbulent transport in z; T_interscale: inter-scale transfer in the horizontal directions."],
+                          ["z/H", "z^+"] + [name for _, name in terms], [f"{var}_{k}" for k, _ in terms])
+            for kind, items, desc in [("mean", MEAN, "Mean temperature profile"),
+                                      ("fluc", FLUC, "(Co)variances of temperature, velocity and pressure fluctuations")]:
+                n += pair(f"HL_RBC_{case}_{kind}", desc, [], ["z/H", "z^+"] + [name for _, name in items], [k for k, _ in items])
     print(f"Wrote {n} files to data/rbc/")
 
 
